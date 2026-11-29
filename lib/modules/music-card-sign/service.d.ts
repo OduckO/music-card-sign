@@ -10,6 +10,10 @@ export declare function getSigningFriends(botId: string): {
 };
 export declare const startService: () => Promise<void>;
 export declare const stopService: () => Promise<void>;
+export declare const manageCache: (action: "usage" | "clear") => Promise<{
+    count: number;
+    bytes: number;
+}>;
 export declare function getServiceStatus(): Promise<{
     enabled: boolean;
     bots: string[];

@@ -9,4 +9,5 @@ export declare class MusicCardManage extends plugin<'message'> {
     setPlatform(e: CommandEvent): Promise<boolean>;
     setTimeout(e: CommandEvent): Promise<boolean>;
     update(e: CommandEvent): Promise<boolean>;
+    cache(e: CommandEvent): Promise<boolean>;
 }

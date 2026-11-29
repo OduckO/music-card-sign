@@ -17,9 +17,9 @@ export declare const helpGroups: readonly [{
 }, {
     readonly title: "服务设置";
     readonly subtitle: "账号、平台与回传时间";
-    readonly commands: readonly [readonly ["#音乐签名状态", "查看服务与配置；API Key 仅显示是否设置"], readonly ["#设置音乐签名Bot <QQ号>", "选择 icqq 账号；填「自动」恢复自动选择"], readonly ["#设置音乐签名联系人 <QQ号>", "指定收卡联系人；填「自己」恢复发给自己"], readonly ["#设置音乐签名平台 <平台名>", "内置或自定义平台，如 default、kugou_concept"], readonly ["#设置音乐签名超时 <秒>", "设置回传等待时间，支持小数，如 12.5"], readonly ["#开启音乐签名服务", "开启本地音卡签名接口"], readonly ["#关闭音乐签名服务", "关闭本地音卡签名接口"]];
+    readonly commands: readonly [readonly ["#音乐签名状态", "查看服务与配置；API Key 仅显示是否设置"], readonly ["#音卡设置账号 <QQ号>", "指定签名账号；填「自动」恢复自动选择"], readonly ["#音卡设置联系人 <QQ号>", "指定收卡联系人；填「自己」恢复发给自己"], readonly ["#音卡设置平台 <平台名>", "选择内置或自定义平台，如 netease"], readonly ["#音卡设置超时 <秒>", "设置回传等待时间，如 1.5 秒"], readonly ["#音卡设置服务开", "开启本地音卡签名服务"], readonly ["#音卡设置服务关", "关闭本地音卡签名服务"]];
 }, {
     readonly title: "更新维护";
-    readonly subtitle: "保持插件与编译产物同步";
-    readonly commands: readonly [readonly ["#音乐签名更新", "获取插件更新"], readonly ["#音乐签名强制更新", "覆盖本地代码修改后更新"], readonly ["#音乐签名更新日志", "查看最近的更新记录"]];
+    readonly subtitle: "管理缓存，更新插件";
+    readonly commands: readonly [readonly ["#音卡缓存占用", "查看已缓存的卡片数量和大小"], readonly ["#清理音卡缓存", "删除已缓存的卡片，显示释放的空间"], readonly ["#音乐签名更新", "获取插件更新"], readonly ["#音乐签名强制更新", "覆盖本地代码修改后更新"], readonly ["#音乐签名更新日志", "查看最近的更新记录"]];
 }];

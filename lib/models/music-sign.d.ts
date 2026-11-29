@@ -62,5 +62,6 @@ export declare class MusicSigner {
         pending: number;
         targetId: string;
     };
+    flushCacheWrites(): Promise<void>;
     close(): Promise<void>;
 }
