@@ -23,7 +23,7 @@ test('超时指令按秒保存并立即显示，非法输入不修改配置', as
     ['0.001', 1],
     ['2147483.647', 2147483647]
   ] as const) {
-    const msg = `#设置音乐签名超时 ${input}`
+    const msg = input === '15' ? `#设置音乐签名超时 ${input}` : `#音卡设置超时${input}`
     assert.ok(new RegExp(rule.reg).test(msg))
     assert.equal(await manageApp.setTimeout({ isMaster: true, msg, reply }), true)
     const saved = YAML.parse(await readFile(configPath, 'utf8'))
@@ -39,6 +39,6 @@ test('超时指令按秒保存并立即显示，非法输入不修改配置', as
     assert.equal(await readFile(configPath, 'utf8'), before)
   }
   await manageApp.setTimeout({ isMaster: true, msg: '#设置音乐签名超时', reply })
-  assert.match(replies.at(-1)!, /用法.*12\.5/)
+  assert.match(replies.at(-1)!, /用法.*#音卡设置超时1\.5/)
   assert.equal(await readFile(configPath, 'utf8'), before)
 })

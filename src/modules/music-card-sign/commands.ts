@@ -1,18 +1,26 @@
 import type { CommandEvent } from '@/types'
 import { errorMessage } from '@/utils'
-import { getTestMusic, setServiceEnabled, setSigningBot, updateSettings, signCard } from './service'
+import {
+  getTestMusic,
+  manageCache,
+  setServiceEnabled,
+  setSigningBot,
+  updateSettings,
+  signCard
+} from './service'
+import { settingRules } from './setting-rules'
 import { adapterName, replyCard, replyNotice } from './send'
 import { overview } from './overview'
 
 export async function toggle(e: CommandEvent) {
-  const message = await setServiceEnabled(e.msg.includes('开启'))
+  const message = await setServiceEnabled(/^#开启|开(?:启)?$/.test(e.msg))
   return overview(e, message)
 }
 
 export async function setBot(e: CommandEvent) {
-  const value = e.msg.replace(/^#设置音乐签名(?:bot|账号)/i, '').trim()
+  const value = settingRules.setBot.exec(e.msg)?.[1].trim() ?? ''
   if (!value) {
-    await e.reply('用法：#设置音乐签名Bot <QQ号>，或 #设置音乐签名Bot 自动')
+    await e.reply('用法：#音卡设置账号 <QQ号>，或 #音卡设置账号 自动')
     return true
   }
   const botId = ['自动', '清除'].includes(value) ? '' : value
@@ -25,9 +33,9 @@ export async function setBot(e: CommandEvent) {
 }
 
 export async function setTarget(e: CommandEvent) {
-  const value = e.msg.replace(/^#设置音乐签名联系人/, '').trim()
+  const value = settingRules.setTarget.exec(e.msg)?.[1].trim() ?? ''
   if (!value) {
-    await e.reply('用法：#设置音乐签名联系人 <QQ号>，或 #设置音乐签名联系人 自己')
+    await e.reply('用法：#音卡设置联系人 <QQ号>，或 #音卡设置联系人 自己')
     return true
   }
   const targetId = ['自己', '清除'].includes(value) ? '' : value
@@ -48,12 +56,9 @@ export async function setTarget(e: CommandEvent) {
 }
 
 export async function setPlatform(e: CommandEvent) {
-  const value = e.msg
-    .replace(/^#设置音乐签名平台/, '')
-    .trim()
-    .toLowerCase()
+  const value = settingRules.setPlatform.exec(e.msg)?.[1].trim().toLowerCase() ?? ''
   if (!value) {
-    await e.reply('用法：#设置音乐签名平台 default，或填写 qq、netease 等内置或自定义平台名。')
+    await e.reply('用法：#音卡设置平台 default，或填写 qq、netease 等内置或自定义平台名。')
     return true
   }
   let message: string
@@ -82,9 +87,9 @@ export async function forwardCard(e: CommandEvent) {
 }
 
 export const setTimeout = async (e: CommandEvent) => {
-  const value = e.msg.replace(/^#设置音乐签名超时/, '').trim()
+  const value = settingRules.setTimeout.exec(e.msg)?.[1].trim() ?? ''
   if (!value) {
-    await e.reply('用法：#设置音乐签名超时 <秒>，例如 #设置音乐签名超时 12.5')
+    await e.reply('用法：#音卡设置超时 <秒>，例如 #音卡设置超时1.5')
     return true
   }
   const seconds = Number(value.replace(/秒$/, '').trim())
@@ -101,6 +106,25 @@ export const setTimeout = async (e: CommandEvent) => {
     message = `设置失败：${errorMessage(error)}`
   }
   return overview(e, message)
+}
+
+export async function cache(e: CommandEvent) {
+  const clear = e.msg.startsWith('#清理')
+  let message: string
+  try {
+    const { count, bytes } = await manageCache(clear ? 'clear' : 'usage')
+    const units = ['B', 'KiB', 'MiB', 'GiB']
+    const unit = bytes ? Math.min(Math.floor(Math.log2(bytes) / 10), units.length - 1) : 0
+    const size = `${Number((bytes / 1024 ** unit).toFixed(2))} ${units[unit]}`
+    message = clear
+      ? `已清理 ${count} 张音卡缓存，释放 ${size}。`
+      : `音卡缓存共 ${count} 张，占用 ${size}。`
+  } catch (error) {
+    message = `音卡缓存${clear ? '清理' : '查询'}失败：${errorMessage(error)}`
+    logger.error(message)
+  }
+  await e.reply(message)
+  return true
 }
 
 export async function probe(e: CommandEvent) {

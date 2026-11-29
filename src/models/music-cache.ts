@@ -15,6 +15,26 @@ export class MusicCardCache {
     return join(this.directory, createHash('sha256').update(key).digest('hex') + '.json')
   }
 
+  async manage(action: 'usage' | 'clear') {
+    const total = { count: 0, bytes: 0 }
+    let directory
+    try {
+      directory = await fs.opendir(this.directory)
+    } catch (error) {
+      if (errorCode(error) === 'ENOENT') return total
+      throw error
+    }
+    for await (const entry of directory) {
+      if (!entry.isFile() || !/^[a-f0-9]{64}\.json$/.test(entry.name)) continue
+      const path = join(this.directory, entry.name)
+      const { size } = await fs.stat(path)
+      if (action === 'clear') await fs.unlink(path)
+      total.count++
+      total.bytes += size
+    }
+    return total
+  }
+
   async get(key: string): Promise<CacheRecord | null> {
     let text
     try {

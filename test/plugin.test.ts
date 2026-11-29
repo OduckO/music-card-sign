@@ -166,6 +166,14 @@ test('多个音卡应用由本体统一加载，命令各注册一次且仅服�
   for (const message of [
     '#音乐签名帮助',
     '#音乐签名状态',
+    '#音卡设置',
+    '#音卡设置账号123456789',
+    '#音卡设置联系人 自己',
+    '#音卡签名设置服务开',
+    '#音乐设置超时1.5',
+    '#音卡设置平台netease',
+    '#音卡缓存占用',
+    '#清理音卡签名缓存',
     '#设置音乐签名Bot 123456789',
     '#设置音乐签名联系人 123456789',
     '#设置音乐签名平台 default',
@@ -183,6 +191,32 @@ test('多个音卡应用由本体统一加载，命令各注册一次且仅服�
     ['music-card-sign']
   )
   assert.equal(stack.length, 3, '拆分应用不得重复挂载服务')
+})
+
+test('服务关闭后主人可查看和清理缓存，保留目录内其他文件', async (t) => {
+  const { directory, manageApp } = await fixture(t, { enabled: false })
+  const messages: string[] = []
+  const event = (msg: string, isMaster = true) => ({
+    msg,
+    isMaster,
+    reply: async (text: string) => {
+      messages.push(text)
+      return true
+    }
+  })
+  const folder = join(directory, 'data/music-card-cache')
+  await manageApp.cache(event('#音卡缓存占用'))
+  assert.match(messages.pop()!, /0 张，占用 0 B/)
+  await fs.mkdir(folder, { recursive: true })
+  await writeFile(join(folder, 'a'.repeat(64) + '.json'), Buffer.alloc(1536))
+  await writeFile(join(folder, 'keep.json'), '{}')
+  await manageApp.cache(event('#清理音卡缓存', false))
+  assert.equal(messages.length, 0)
+  await manageApp.cache(event('#音卡缓存占用'))
+  assert.match(messages.pop()!, /1 张，占用 1.5 KiB/)
+  await manageApp.cache(event('#清理音卡签名缓存'))
+  assert.match(messages.pop()!, /清理 1 张.*释放 1.5 KiB/)
+  assert.deepEqual(await readdir(folder), ['keep.json'])
 })
 
 test('音卡应用导入超过五秒仍能初始化并执行测试指令', async (t) => {

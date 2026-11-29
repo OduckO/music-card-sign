@@ -29,7 +29,7 @@ const schemas: Schemas<FormConfig> = [
     label: '签名 Bot',
     component: 'AutoComplete',
     bottomHelpMessage:
-      '指定账号离线时，由第一个在线 icqq 账号代签。留空时，若有多个在线账号，请指定一个。'
+      '留空时优先使用当前 icqq 会话账号，否则随机选择在线 icqq。指定账号离线时，由第一个在线 icqq 代签。'
   },
   {
     field: 'targetId',

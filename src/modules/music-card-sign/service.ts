@@ -26,6 +26,7 @@ import { MusicCardCache } from '@/models/music-cache'
 import { resolveWithHandler } from './resolver'
 
 const settings = config.config
+const cache = new MusicCardCache(path.join(PluginPath, 'data/music-card-cache'))
 let service: {
   signer: MusicSigner
   unmount: () => Promise<void>
@@ -101,7 +102,7 @@ async function start() {
     customPlatforms: settings.platforms,
     defaultPlatform: settings.defaultPlatform,
     resolveMusic: resolveWithHandler,
-    cache: new MusicCardCache(path.join(PluginPath, 'data/music-card-cache')),
+    cache,
     onCacheError: (error) => logger.warn(`[音卡缓存] ${errorMessage(error)}`),
     onLog: (level, message) => logger[level](`[音卡签名] ${message}`)
   })
@@ -156,6 +157,12 @@ async function stop() {
 
 export const startService = () => serialize(start)
 export const stopService = () => serialize(stop)
+
+export const manageCache = (action: 'usage' | 'clear') =>
+  serialize(async () => {
+    await service?.signer.flushCacheWrites()
+    return cache.manage(action)
+  })
 
 export async function getServiceStatus() {
   await lifecycle

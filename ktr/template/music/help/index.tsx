@@ -12,6 +12,8 @@ import restart from '@iconify-icons/solar/restart-bold-duotone'
 import history from '@iconify-icons/solar/history-bold-duotone'
 import music from '@iconify-icons/solar/music-notes-bold-duotone'
 import clock from '@iconify-icons/solar/clock-circle-bold-duotone'
+import disk from '@iconify-icons/solar/diskette-bold-duotone'
+import trash from '@iconify-icons/solar/trash-bin-trash-bold-duotone'
 import { helpGroups, type HelpData } from '../../../../src/modules/music-card-sign/help-data'
 
 const powerOn = {
@@ -31,12 +33,14 @@ const commandIcons = {
   '#音之测测 {请求JSON}': code,
   '#签名音卡 {请求JSON}': send,
   '#音乐签名状态': pulse,
-  '#设置音乐签名Bot <QQ号>': user,
-  '#设置音乐签名联系人 <QQ号>': contacts,
-  '#设置音乐签名平台 <平台名>': platform,
-  '#开启音乐签名服务': powerOn,
-  '#关闭音乐签名服务': powerOff,
-  '#设置音乐签名超时 <秒>': clock,
+  '#音卡设置账号 <QQ号>': user,
+  '#音卡设置联系人 <QQ号>': contacts,
+  '#音卡设置平台 <平台名>': platform,
+  '#音卡设置服务开': powerOn,
+  '#音卡设置服务关': powerOff,
+  '#音卡设置超时 <秒>': clock,
+  '#音卡缓存占用': disk,
+  '#清理音卡缓存': trash,
   '#音乐签名更新': refresh,
   '#音乐签名强制更新': restart,
   '#音乐签名更新日志': history
@@ -64,9 +68,9 @@ const Help = ({ data }: TemplateProps<HelpData>) => (
                 className={command === '#音乐签名状态' ? 'command command-status' : 'command'}
                 key={command}
                 data-service={
-                  command === '#开启音乐签名服务'
+                  command === '#音卡设置服务开'
                     ? 'on'
-                    : command === '#关闭音乐签名服务'
+                    : command === '#音卡设置服务关'
                       ? 'off'
                       : undefined
                 }

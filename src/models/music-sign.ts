@@ -492,9 +492,9 @@ export class MusicSigner {
     const data: MusicRequest = JSON.parse(exactJSON(unwrap(input)))
     const bots = this.bots()
     const id = text(data.self_id ?? data.bot_id, 'self_id') || String(this.botId || '')
-    if (!id && bots.length > 1)
-      throw new MusicSignError('有多个在线 icqq 账号，请指定 self_id 或配置 botId')
-    const bot = (id && bots.find((candidate) => String(candidate.uin) === id)) || bots[0]
+    const bot = id
+      ? (bots.find((candidate) => String(candidate.uin) === id) ?? bots[0])
+      : bots[Math.floor(Math.random() * bots.length)]
     if (!bot) {
       const message = id
         ? `指定的 icqq 签名账号 ${id} 不在线，也没有其他在线 icqq 账号可代签`
@@ -912,13 +912,17 @@ export class MusicSigner {
     }
   }
 
+  async flushCacheWrites() {
+    await Promise.allSettled([...this.cacheWrites.values()].map(({ promise }) => promise))
+  }
+
   async close() {
     this.closed = true
     for (const item of this.pending.values())
       item.finish(new MusicSignError('音卡签名服务已关闭', 503))
     for (const bot of this.listeners.keys()) this.unlisten(bot)
     await Promise.allSettled(this.inflight.values())
-    await Promise.allSettled([...this.cacheWrites.values()].map(({ promise }) => promise))
+    await this.flushCacheWrites()
     this.inflight.clear()
     this.cacheWrites.clear()
     this.submissions.clear()

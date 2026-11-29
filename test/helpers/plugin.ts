@@ -64,6 +64,7 @@ export interface FixtureTestApp extends FixtureApp {
 }
 
 export interface FixtureManageApp extends FixtureApp {
+  cache: (event: FixtureCommandEvent<string>) => Promise<boolean>
   help: (event: FixtureCommandEvent) => Promise<boolean>
   toggle: (event: FixtureCommandEvent<string>) => Promise<boolean>
   setBot: (event: FixtureCommandEvent<string>) => Promise<boolean>

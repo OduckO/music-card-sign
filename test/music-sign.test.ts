@@ -1202,15 +1202,21 @@ test('超时及发送失败不会留下等待项，关闭后释放 sdk 监听器
   assert.equal(bot.listenerCount('sync.message'), 0)
 })
 
-test('多账号要求明确选择，没有在线 icqq 时明确失败', async (t) => {
+test('多账号时随机选择在线 icqq，显式账号仍优先，无在线账号才失败', async (t) => {
   const first = new QQBoundary()
   const second = new QQBoundary()
   second.uin = 234567890
   const signer = new MusicSigner({ getBots: () => [first, second], timeoutMs: 80 })
   t.after(() => signer.close())
-  await assert.rejects(signer.sign(input), /多个/)
+  first.onShare = () => first.deliver(card())
   second.onShare = () => second.deliver(card())
+  const random = t.mock.method(Math, 'random', () => 0.99)
+  await signer.sign(input)
+  random.mock.mockImplementation(() => 0)
+  await signer.sign(input)
   assert.deepEqual(await signer.sign({ ...input, self_id: second.uin }), card())
+  assert.deepEqual(first.targets, [first.uin])
+  assert.deepEqual(second.targets, [second.uin, second.uin])
   const offline = new MusicSigner({ getBots: () => [], timeoutMs: 80 })
   t.after(() => offline.close())
   await assert.rejects(offline.sign(input), /在线.*icqq/i)
